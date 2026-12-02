@@ -8,6 +8,8 @@ Dates are formatted as YYYY-MM-DD.
 
 ## Unreleased
 
+- perf(Seq): Improved Seq constructor when object has no symbols https://github.com/immutable-js/immutable-js/pull/2323 by [@g4lb](https://github.com/g4lb)
+
 ## 5.2.1
 
 - [TypeScript] The functional `getIn` accepts a key path typed `KeyPath` again, like the one a wrapper function receives and forwards. It was a type error since 5.2.0; the result is `unknown`, as in 5.1. [#2328](https://github.com/immutable-js/immutable-js/pull/2328) by [@jdeniau](https://github.com/jdeniau)
