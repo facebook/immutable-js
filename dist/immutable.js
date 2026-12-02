@@ -590,9 +590,13 @@
 
     var ObjectSeq = /*@__PURE__*/(function (KeyedSeq) {
       function ObjectSeq(object) {
-        var keys = Object.keys(object).concat(
-          Object.getOwnPropertySymbols ? Object.getOwnPropertySymbols(object) : []
-        );
+        var keys = Object.keys(object);
+        var symbols = Object.getOwnPropertySymbols
+          ? Object.getOwnPropertySymbols(object)
+          : [];
+        if (symbols.length > 0) {
+          keys = keys.concat(symbols);
+        }
         this._object = object;
         this._keys = keys;
         this.size = keys.length;
