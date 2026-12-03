@@ -60,6 +60,22 @@ describe('fromJS', () => {
     expect(result instanceof Test).toBe(true);
   });
 
+  // Own `constructor` must not be treated as a class tag (#1050).
+  it('converts objects whose own constructor property is not Object', () => {
+    const input = JSON.parse(
+      '{ "constructor": { "noun": [ "builder", "creator" ] } }'
+    );
+    expect(input.constructor).not.toBe(Object);
+
+    const result = fromJS(input);
+
+    expect(result).not.toBe(input);
+    expect(Map.isMap(result)).toBe(true);
+    expect(result.get('constructor').toJS()).toEqual({
+      noun: ['builder', 'creator'],
+    });
+  });
+
   it('is iterable outside of a vm', () => {
     expect(isCollection(fromJS({}))).toBe(true);
   });
