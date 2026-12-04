@@ -1,5 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 import {
+  List,
   Seq,
   isCollection,
   isIndexed,
@@ -278,5 +279,12 @@ describe('cacheResult', () => {
     mapped.cacheResult();
     expect(mapped.size).toBe(2);
     expect(mapped.toObject()).toEqual({ a: 10, b: 20 });
+  });
+
+  it('passes wrapped non-negative index to map mapper on get(-1) and last()', () => {
+    const mapped = Seq(['a', 'b', 'c']).map((v, i) => v + i);
+    expect(mapped.last()).toBe('c2');
+    expect(mapped.get(-1)).toBe('c2');
+    expect(List(['a', 'b', 'c']).entrySeq().last()).toEqual([2, 'c']);
   });
 });
