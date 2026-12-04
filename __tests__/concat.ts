@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import { List, Seq, Set } from 'immutable';
+import { List, Range, Seq, Set } from 'immutable';
 
 describe('concat', () => {
   it('concats two sequences', () => {
@@ -218,5 +218,22 @@ describe('concat', () => {
       done: false,
       value: 42,
     });
+  });
+
+  it('supports negative indexing and last() on indexed ConcatSeq', () => {
+    const c = Seq([0, 1]).concat([100]);
+    expect(c.last()).toBe(100);
+    expect(c.get(-1)).toBe(100);
+    expect(c.has(-1)).toBe(true);
+    expect(Range(0, 2).concat([100]).last()).toBe(100);
+    expect(Seq([1, 2]).splice(1, 0, 7).last()).toBe(2);
+  });
+
+  it('returns done when calling next() after ConcatSeq iterator completes', () => {
+    const it = Seq([1]).concat([2])[Symbol.iterator]();
+    expect(it.next()).toEqual({ value: 1, done: false });
+    expect(it.next()).toEqual({ value: 2, done: false });
+    expect(it.next()).toEqual({ value: undefined, done: true });
+    expect(it.next()).toEqual({ value: undefined, done: true });
   });
 });

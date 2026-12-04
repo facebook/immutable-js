@@ -171,4 +171,35 @@ describe('zip', () => {
       expect(i.toArray()).toEqual([0, 'A', 1, 'B', 2, 'C']);
     });
   });
+
+  it('reverses zipped sequences of unequal length accurately', () => {
+    expect(
+      Seq([1, 2])
+        .zip(Seq([10, 20, 30]))
+        .reverse()
+        .toArray()
+    ).toEqual([
+      [2, 20],
+      [1, 10],
+    ]);
+    expect(
+      Seq([1, 2])
+        .zipAll(Seq([10, 20, 30]))
+        .reverse()
+        .toArray()
+    ).toEqual([
+      [undefined, 30],
+      [2, 20],
+      [1, 10],
+    ]);
+    expect(
+      Range(0, Infinity)
+        .zip(Seq(['A', 'B']))
+        .reverse()
+        .toArray()
+    ).toEqual([
+      [1, 'B'],
+      [0, 'A'],
+    ]);
+  });
 });
