@@ -155,7 +155,11 @@ export class FromEntriesSequence extends KeyedSeq {
   }
 
   entrySeq() {
-    return this._iter.toSeq();
+    // A keyed Seq of entries, as built by mapEntries(), has keys of its own:
+    // only an indexed Seq of entries can be returned as is.
+    return isKeyed(this._iter)
+      ? KeyedSeq.prototype.entrySeq.call(this)
+      : this._iter.toSeq();
   }
 
   __iterate(fn, reverse) {

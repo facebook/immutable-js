@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 import fc from 'fast-check';
-import { Range, Seq } from 'immutable';
+import { List, Range, Seq } from 'immutable';
 import invariant from '../src/utils/invariant';
 
 describe('KeyedSeq', () => {
@@ -137,6 +137,27 @@ describe('KeyedSeq', () => {
       [12, 87],
       [11, 88],
       [10, 89],
+    ]);
+  });
+
+  it('gives the mapped entries from entrySeq() after mapEntries', () => {
+    const seq = Seq({ a: 1, b: 2 }).mapEntries(([k, v]) => [
+      k.toUpperCase(),
+      v * 2,
+    ]);
+
+    expect(seq.entrySeq().toArray()).toEqual([
+      ['A', 2],
+      ['B', 4],
+    ]);
+    expect(seq.entrySeq().get(0)).toEqual(['A', 2]);
+    expect(Seq.Indexed(seq).toArray()).toEqual([
+      ['A', 2],
+      ['B', 4],
+    ]);
+    expect(List(seq).toArray()).toEqual([
+      ['A', 2],
+      ['B', 4],
     ]);
   });
 });
