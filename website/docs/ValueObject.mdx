@@ -46,4 +46,42 @@ Note: `hashCode()` is not guaranteed to always be called before
 organize their internal data structures, while all Immutable.js
 collections use equality during lookups.
 
+## Implementing `hashCode()`
+
+Include every field that `equals()` compares, and combine those fields in a
+stable order. The <CodeLink to="../hash()">hash()</CodeLink> helper produces a hash for each field.
+For example, a `Point` value object could implement:
+
+```js
+import { hash } from 'immutable';
+
+class Point {
+  constructor(x, y) {
+    this.x = x;
+    this.y = y;
+  }
+
+  equals(other) {
+    return (
+      other instanceof Point && this.x === other.x && this.y === other.y
+    );
+  }
+
+  hashCode() {
+    let result = 0;
+    for (const value of [this.x, this.y]) {
+      result = (Math.imul(31, result) + hash(value)) | 0;
+    }
+    return result >>> 0;
+  }
+}
+```
+
+Equal instances must produce the same hash code. Unequal instances may share
+a hash code, but a good implementation makes collisions uncommon. Do not
+include identity-only or randomly generated values when `equals()` defines
+value equality, and do not include mutable fields that can change while the
+object is used as a `Map` key or `Set` member. Test with two equal but distinct
+instances and verify that a `Map` or `Set` can look one up using the other.
+
 [Hash Collision]: https://en.wikipedia.org/wiki/Collision_(computer_science)
