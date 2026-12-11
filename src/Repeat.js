@@ -16,7 +16,11 @@ export class Repeat extends IndexedSeq {
       return new Repeat(value, times);
     }
     this._value = value;
-    this.size = times === undefined ? Infinity : Math.max(0, times);
+    // A fractional or NaN count can never be reached by the integer
+    // iteration counters below, so normalize it to a whole number of
+    // repetitions (NaN becomes 0) instead of iterating forever.
+    this.size =
+      times === undefined ? Infinity : Math.max(0, Math.floor(times)) || 0;
     if (this.size === 0) {
       if (EMPTY_REPEAT) {
         // eslint-disable-next-line no-constructor-return
