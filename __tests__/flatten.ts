@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import { Collection, List, Range, Seq, fromJS } from 'immutable';
+import { Collection, List, Map, Range, Seq, fromJS } from 'immutable';
 
 describe('flatten', () => {
   it('flattens sequences one level deep', () => {
@@ -139,5 +139,37 @@ describe('flatten', () => {
       ]);
       expect(letters.toJS()).toEqual(['a', 'A', 'b', 'B', 'c', 'C']);
     });
+
+    it('iterates the keys of the flattened sequence', () => {
+      const letters = Seq(['a', 'b']).flatMap((v) => [v, v.toUpperCase()]);
+      expect(Array.from(letters.keys())).toEqual([0, 1, 2, 3]);
+      expect(Array.from(letters.keys())).toEqual(letters.keySeq().toArray());
+    });
+  });
+
+  it('iterates the keys of a lazily flattened indexed sequence', () => {
+    const flat = Seq([List([1, 2]), 3, List([List([4]), 5])]).flatten();
+    expect(Array.from(flat.keys())).toEqual([0, 1, 2, 3, 4]);
+    expect(Array.from(flat.entries())).toEqual([
+      [0, 1],
+      [1, 2],
+      [2, 3],
+      [3, 4],
+      [4, 5],
+    ]);
+
+    const shallow = Seq([List([1, 2]), List([List([3])])]).flatten(true);
+    expect(Array.from(shallow.keys())).toEqual([0, 1, 2]);
+  });
+
+  it('iterates the keys of a lazily flattened keyed sequence', () => {
+    const flat = Seq.Keyed({
+      x: Map({ a: 1, b: 2 }),
+      y: Map({ c: 3 }),
+    }).flatten() as Seq.Keyed<string, number>;
+    expect(Array.from(flat.keys())).toEqual(['a', 'b', 'c']);
+    expect(Array.from(flat.keys())).toEqual(flat.keySeq().toArray());
+    // flip() reads the values from the keys
+    expect(Array.from(flat.flip().values())).toEqual(['a', 'b', 'c']);
   });
 });

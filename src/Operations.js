@@ -775,7 +775,10 @@ export function flattenFactory(collection, depth, useKeys) {
     if (reverse) {
       return this.cacheResult().__iterator(type, reverse);
     }
-    let iterator = collection.__iterator(type, reverse);
+    // A key alone can't tell whether its value is a collection to flatten
+    // into, so keys are read from the entries.
+    const iterType = type === ITERATE_KEYS ? ITERATE_ENTRIES : type;
+    let iterator = collection.__iterator(iterType, reverse);
     const stack = [];
     let iterations = 0;
     return new Iterator(() => {
@@ -786,14 +789,18 @@ export function flattenFactory(collection, depth, useKeys) {
           continue;
         }
         let v = step.value;
-        if (type === ITERATE_ENTRIES) {
+        if (iterType === ITERATE_ENTRIES) {
           v = v[1];
         }
         if ((!depth || stack.length < depth) && isCollection(v)) {
           stack.push(iterator);
-          iterator = v.__iterator(type, reverse);
+          iterator = v.__iterator(iterType, reverse);
+        } else if (!useKeys) {
+          return iteratorValue(type, iterations++, v, step);
+        } else if (type === ITERATE_KEYS) {
+          return iteratorValue(type, step.value[0], undefined, step);
         } else {
-          return useKeys ? step : iteratorValue(type, iterations++, v, step);
+          return step;
         }
       }
       return iteratorDone();
