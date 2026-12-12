@@ -25,6 +25,20 @@ describe('Repeat', () => {
     expect(v.lastIndexOf('nope')).toBe(-1);
   });
 
+  it('floors a fractional repeat count', () => {
+    const v = Repeat('wtf', 2.5);
+    expect(v.size).toBe(2);
+    expect(v.toArray()).toEqual(['wtf', 'wtf']);
+    expect(v.lastIndexOf('wtf')).toBe(1);
+  });
+
+  it('treats a NaN repeat count as empty', () => {
+    const v = Repeat('wtf', NaN);
+    expect(v.size).toBe(0);
+    expect(v.isEmpty()).toBe(true);
+    expect(v.toArray()).toEqual([]);
+  });
+
   it('lastIndexOf on an empty Repeat returns -1', () => {
     const v = Repeat('wtf', 0);
     expect(v.indexOf('wtf')).toBe(-1);

@@ -16,7 +16,9 @@ export class Repeat extends IndexedSeq {
       return new Repeat(value, times);
     }
     this._value = value;
-    this.size = times === undefined ? Infinity : Math.max(0, times);
+    // Normalize size for float or NaN
+    this.size =
+      times === undefined ? Infinity : Math.max(0, Math.floor(times)) || 0;
     if (this.size === 0) {
       if (EMPTY_REPEAT) {
         // eslint-disable-next-line no-constructor-return
